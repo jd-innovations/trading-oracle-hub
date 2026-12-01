@@ -9,41 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as PerformanceRouteImport } from './routes/performance'
-import { Route as JournalRouteImport } from './routes/journal'
-import { Route as IronFlyRouteImport } from './routes/iron-fly'
-import { Route as BalanceZonesRouteImport } from './routes/balance-zones'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AnalysisRouteImport } from './routes/analysis'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AnalysisRouteImport } from './routes/analysis'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BalanceZonesRouteImport } from './routes/balance-zones'
+import { Route as IronFlyRouteImport } from './routes/iron-fly'
+import { Route as JournalRouteImport } from './routes/journal'
+import { Route as PerformanceRouteImport } from './routes/performance'
 import { Route as AuthenticatedSettingsBrokersRouteImport } from './routes/_authenticated/settings.brokers'
-import { Route as ApiPublicSchwabCallbackRouteImport } from './routes/api/public/schwab/callback'
 import { Route as ApiPublicAutoTraderTickRouteImport } from './routes/api/public/auto-trader/tick'
+import { Route as ApiPublicSchwabCallbackRouteImport } from './routes/api/public/schwab/callback'
 
-const PerformanceRoute = PerformanceRouteImport.update({
-  id: '/performance',
-  path: '/performance',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JournalRoute = JournalRouteImport.update({
-  id: '/journal',
-  path: '/journal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IronFlyRoute = IronFlyRouteImport.update({
-  id: '/iron-fly',
-  path: '/iron-fly',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BalanceZonesRoute = BalanceZonesRouteImport.update({
-  id: '/balance-zones',
-  path: '/balance-zones',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnalysisRoute = AnalysisRouteImport.update({
@@ -51,13 +35,29 @@ const AnalysisRoute = AnalysisRouteImport.update({
   path: '/analysis',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const BalanceZonesRoute = BalanceZonesRouteImport.update({
+  id: '/balance-zones',
+  path: '/balance-zones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IronFlyRoute = IronFlyRouteImport.update({
+  id: '/iron-fly',
+  path: '/iron-fly',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JournalRoute = JournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerformanceRoute = PerformanceRouteImport.update({
+  id: '/performance',
+  path: '/performance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedSettingsBrokersRoute =
@@ -66,14 +66,14 @@ const AuthenticatedSettingsBrokersRoute =
     path: '/settings/brokers',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicSchwabCallbackRoute = ApiPublicSchwabCallbackRouteImport.update({
-  id: '/api/public/schwab/callback',
-  path: '/api/public/schwab/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicAutoTraderTickRoute = ApiPublicAutoTraderTickRouteImport.update({
   id: '/api/public/auto-trader/tick',
   path: '/api/public/auto-trader/tick',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSchwabCallbackRoute = ApiPublicSchwabCallbackRouteImport.update({
+  id: '/api/public/schwab/callback',
+  path: '/api/public/schwab/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -170,46 +170,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/performance': {
-      id: '/performance'
-      path: '/performance'
-      fullPath: '/performance'
-      preLoaderRoute: typeof PerformanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/journal': {
-      id: '/journal'
-      path: '/journal'
-      fullPath: '/journal'
-      preLoaderRoute: typeof JournalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/iron-fly': {
-      id: '/iron-fly'
-      path: '/iron-fly'
-      fullPath: '/iron-fly'
-      preLoaderRoute: typeof IronFlyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/balance-zones': {
-      id: '/balance-zones'
-      path: '/balance-zones'
-      fullPath: '/balance-zones'
-      preLoaderRoute: typeof BalanceZonesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/analysis': {
-      id: '/analysis'
-      path: '/analysis'
-      fullPath: '/analysis'
-      preLoaderRoute: typeof AnalysisRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -219,11 +184,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/analysis': {
+      id: '/analysis'
+      path: '/analysis'
+      fullPath: '/analysis'
+      preLoaderRoute: typeof AnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/balance-zones': {
+      id: '/balance-zones'
+      path: '/balance-zones'
+      fullPath: '/balance-zones'
+      preLoaderRoute: typeof BalanceZonesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/iron-fly': {
+      id: '/iron-fly'
+      path: '/iron-fly'
+      fullPath: '/iron-fly'
+      preLoaderRoute: typeof IronFlyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journal': {
+      id: '/journal'
+      path: '/journal'
+      fullPath: '/journal'
+      preLoaderRoute: typeof JournalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/performance': {
+      id: '/performance'
+      path: '/performance'
+      fullPath: '/performance'
+      preLoaderRoute: typeof PerformanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/settings/brokers': {
@@ -233,18 +233,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsBrokersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/schwab/callback': {
-      id: '/api/public/schwab/callback'
-      path: '/api/public/schwab/callback'
-      fullPath: '/api/public/schwab/callback'
-      preLoaderRoute: typeof ApiPublicSchwabCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/auto-trader/tick': {
       id: '/api/public/auto-trader/tick'
       path: '/api/public/auto-trader/tick'
       fullPath: '/api/public/auto-trader/tick'
       preLoaderRoute: typeof ApiPublicAutoTraderTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/schwab/callback': {
+      id: '/api/public/schwab/callback'
+      path: '/api/public/schwab/callback'
+      fullPath: '/api/public/schwab/callback'
+      preLoaderRoute: typeof ApiPublicSchwabCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

@@ -8,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { fmtPrice } from "@/lib/format";
 import { useAutoTrader } from "@/lib/auto-trader/use-auto-trader";
 import { DEFAULT_CONFIG, COOL_OFF_OPTIONS, EARLY_STOP_OPTIONS, type AutoTraderConfig } from "@/lib/auto-trader/state";
+import { supabase } from "@/integrations/supabase/client";
 import { getAutoTraderSettings, saveAutoTraderSettings } from "@/lib/auto-trader-settings.functions";
 import { loadAutoPostTrades, saveAutoPostTrades, sendToDiscord } from "@/lib/discord-client";
 import type { DailyPlanRow } from "@/lib/plans.functions";
@@ -56,7 +57,16 @@ export function TradeCard({
   const persistSettings = useServerFn(saveAutoTraderSettings);
   const settingsQuery = useQuery({
     queryKey: ["auto-trader-settings"],
-    queryFn: () => fetchSettings(),
+    queryFn: async () => {
+      // Signed-out visitors use the default rules; the server fn needs a session.
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) return DEFAULT_CONFIG;
+      try {
+        return await fetchSettings();
+      } catch {
+        return DEFAULT_CONFIG;
+      }
+    },
     staleTime: 60_000,
   });
   const config: AutoTraderConfig = settingsQuery.data ?? DEFAULT_CONFIG;
