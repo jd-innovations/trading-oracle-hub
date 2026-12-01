@@ -23,6 +23,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cool_off_et?: string
           created_at?: string
@@ -46,16 +47,17 @@ export type Database = {
           logged_leg_count: number
           plan_date: string
           posted_event_count: number
-          state: Json
+          state: NonNullable<Json>
           symbol: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           logged_leg_count?: number
           plan_date: string
           posted_event_count?: number
-          state: Json
+          state: NonNullable<Json>
           symbol: string
           updated_at?: string
           user_id: string
@@ -64,7 +66,7 @@ export type Database = {
           logged_leg_count?: number
           plan_date?: string
           posted_event_count?: number
-          state?: Json
+          state?: NonNullable<Json>
           symbol?: string
           updated_at?: string
           user_id?: string
@@ -77,7 +79,7 @@ export type Database = {
           context: string | null
           created_at: string
           id: string
-          naked_30m_pocs: Json
+          naked_30m_pocs: NonNullable<Json>
           pivot: number
           plan_date: string
           prior_close: number | null
@@ -99,12 +101,13 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bias: string
           context?: string | null
           created_at?: string
           id?: string
-          naked_30m_pocs?: Json
+          naked_30m_pocs?: NonNullable<Json>
           pivot: number
           plan_date: string
           prior_close?: number | null
@@ -131,7 +134,7 @@ export type Database = {
           context?: string | null
           created_at?: string
           id?: string
-          naked_30m_pocs?: Json
+          naked_30m_pocs?: NonNullable<Json>
           pivot?: number
           plan_date?: string
           prior_close?: number | null
@@ -185,6 +188,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bias?: string | null
           contracts?: number | null
@@ -253,6 +257,7 @@ export type Database = {
           state: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code_verifier: string
           created_at?: string
@@ -278,6 +283,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_expires_at: string
           access_token: string
