@@ -256,6 +256,39 @@ export const getSchwabHistory = createServerFn({ method: "POST" })
   });
 
 
+// ---------- Fast futures quote for the forming chart candle ----------
+
+export interface SchwabQuote {
+  symbol: string;
+  price: number;
+  bid: number | null;
+  ask: number | null;
+  quoteTime: number;
+  realtime: boolean;
+}
+
+export const getSchwabQuote = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ symbol: z.enum(["/ES", "/NQ"]) }))
+  .handler(async ({ data }): Promise<{ quote: SchwabQuote | null; error?: string }> => {
+    const {
+      getSchwabAccessToken,
+      getSchwabOwnerUserId,
+      fetchSchwabQuote,
+      SchwabReauthRequired,
+    } = await import("./schwab.server");
+    try {
+      const ownerId = await getSchwabOwnerUserId();
+      const token = await getSchwabAccessToken(ownerId);
+      const quote = await fetchSchwabQuote({ token, symbol: data.symbol });
+      if (!quote) return { quote: null, error: "empty" };
+      return { quote };
+    } catch (e) {
+      if (e instanceof SchwabReauthRequired) return { quote: null, error: "reauth_required" };
+      console.error("[schwab] quote failed", data.symbol, e);
+      return { quote: null, error: "fetch_failed" };
+    }
+  });
+
 // ---------- SPX Streamer session ----------
 
 export interface SchwabStreamSessionDTO {

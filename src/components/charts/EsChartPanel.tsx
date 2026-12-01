@@ -96,18 +96,23 @@ export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
   const gexUnderlying = symbol === "NQ" ? "QQQ" : "SPX";
   const { result: gex, lastError: gexError } = useGex(gexUnderlying, expirySet, showGex);
 
-  useEffect(() => {
-    if (!showGex) return;
-    const id = setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 5000);
-    return () => clearInterval(id);
-  }, [showGex]);
   const futuresRoot = symbol === "NQ" ? "/NQ" : "/ES";
   const {
     candles: esLive,
     base1m: esBase1m,
     isLive: esIsLive,
+    isQuoteLive: esIsQuoteLive,
+    quote: esQuote,
+    quoteUpdatedAt: esQuoteUpdatedAt,
     source: esSource,
   } = useEsFeed(timeframe, futuresRoot);
+
+  useEffect(() => {
+    if (!showGex && !esQuoteUpdatedAt) return;
+    setNowSec(Math.floor(Date.now() / 1000));
+    const id = setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 3000);
+    return () => clearInterval(id);
+  }, [showGex, esQuoteUpdatedAt]);
 
   // Prefer live feeds; fall back silently to mock if the feed is empty
   // (no Schwab token / not entitled / API down).
@@ -132,7 +137,11 @@ export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
   // Map source-chain levels to the displayed instrument (spec v0.2):
   //  SPX -> SPX: native. SPX -> /ES: additive basis. QQQ -> /NQ: proportional ratio.
   // Futures mapping needs a live futures price; without one, no levels are drawn.
-  const futLast = esBase1m.length > 0 ? esBase1m[esBase1m.length - 1].close : null;
+  const futLast = esQuote?.price ?? (esBase1m.length > 0 ? esBase1m[esBase1m.length - 1].close : null);
+  const quoteAgeSec =
+    esQuoteUpdatedAt != null
+      ? Math.max(0, nowSec - Math.floor(esQuoteUpdatedAt / 1000))
+      : null;
   const mapping = useMemo(() => {
     const spot = gex?.spot ?? null;
     if (symbol === "SPX") return { ok: spot != null, label: "Native SPX", map: (p: number) => p };
@@ -231,18 +240,32 @@ export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
           : "rounded-md border border-border bg-card"
       }
     >
-      <div className="flex items-center justify-between border-b border-border px-3 py-2">
-        <h3 className="label-xs flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-3 py-2">
+        <h3 className="label-xs flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>
             {symbol} · {timeframe} · Daily Plan Levels
           </span>
           {((symbol === "SPX" && spxIsLive) || (symbol !== "SPX" && esIsLive)) && (
             <span
-              className="inline-flex items-center gap-1 text-[10px] text-emerald-500"
+              className="inline-flex items-center gap-1 text-[10px] text-bull"
               title={`Live ${symbol === "SPX" ? spxSource : esSource} feed`}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              LIVE · {(symbol === "SPX" ? spxSource : esSource).toUpperCase()}
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-bull" />
+              {symbol !== "SPX" && esIsQuoteLive ? "LIVE QUOTES" : "LIVE"} ·{" "}
+              {(symbol === "SPX" ? spxSource : esSource).toUpperCase()}
+            </span>
+          )}
+          {symbol !== "SPX" && esQuote && (
+            <span
+              className={`mono inline-flex items-center gap-1 text-[11px] font-semibold ${
+                esIsQuoteLive ? "text-bull" : "text-muted-foreground"
+              }`}
+              title={`Last ${fmtPrice(esQuote.price)} · Bid ${esQuote.bid == null ? "—" : fmtPrice(esQuote.bid)} · Ask ${esQuote.ask == null ? "—" : fmtPrice(esQuote.ask)}`}
+            >
+              {fmtPrice(esQuote.price)}
+              <span className="font-normal text-muted-foreground">
+                · {quoteAgeSec != null && quoteAgeSec < 60 ? `${quoteAgeSec}s` : "stale"}
+              </span>
             </span>
           )}
         </h3>

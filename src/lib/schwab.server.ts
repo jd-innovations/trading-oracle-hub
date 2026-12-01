@@ -332,6 +332,74 @@ export async function fetchSchwabPriceHistory(opts: {
   }));
 }
 
+// ---------- Latest quote ----------
+
+export interface SchwabQuoteSnapshot {
+  symbol: string;
+  price: number;
+  bid: number | null;
+  ask: number | null;
+  /** Exchange quote timestamp in milliseconds. */
+  quoteTime: number;
+  realtime: boolean;
+}
+
+interface SchwabQuoteResponse {
+  symbol?: string;
+  realtime?: boolean;
+  quote?: {
+    lastPrice?: number;
+    mark?: number;
+    closePrice?: number;
+    bidPrice?: number;
+    askPrice?: number;
+    quoteTimeInLong?: number;
+    tradeTime?: number;
+  };
+}
+
+function validPrice(value: number | undefined): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+export async function fetchSchwabQuote(opts: {
+  token: string;
+  symbol: string;
+}): Promise<SchwabQuoteSnapshot | null> {
+  const { token, symbol } = opts;
+  const json = (await schwabGet(token, "/marketdata/v1/quotes", {
+    symbols: symbol,
+  })) as Record<string, SchwabQuoteResponse> | null;
+  // Futures roots resolve to the active contract (for example /ES -> /ESZ26).
+  const payload = json?.[symbol] ?? Object.values(json ?? {})[0];
+  const quote = payload?.quote;
+  if (!payload || !quote) {
+    console.warn("[schwab] unexpected quote payload", {
+      responseKeys: Object.keys(json ?? {}),
+      payloadKeys: payload ? Object.keys(payload) : [],
+    });
+    return null;
+  }
+
+  const price = [quote.lastPrice, quote.mark, quote.closePrice].find(validPrice);
+  if (!price) return null;
+  const rawTime = validPrice(quote.quoteTimeInLong)
+    ? quote.quoteTimeInLong
+    : validPrice(quote.tradeTime)
+      ? quote.tradeTime
+      : Date.now();
+
+  return {
+    // Keep the requested root so client state does not leak across ES/NQ switches.
+    symbol,
+    price,
+    bid: validPrice(quote.bidPrice) ? quote.bidPrice : null,
+    ask: validPrice(quote.askPrice) ? quote.askPrice : null,
+    quoteTime: rawTime < 1_000_000_000_000 ? rawTime * 1000 : rawTime,
+    realtime: payload.realtime === true,
+  };
+}
+
 // ---------- Streamer session ----------
 
 export interface SchwabStreamerSession {
