@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AnalysisRouteImport } from './routes/analysis'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BalanceZonesRouteImport } from './routes/balance-zones'
+import { Route as GexRouteImport } from './routes/gex'
 import { Route as IronFlyRouteImport } from './routes/iron-fly'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as PerformanceRouteImport } from './routes/performance'
@@ -43,6 +44,11 @@ const AuthRoute = AuthRouteImport.update({
 const BalanceZonesRoute = BalanceZonesRouteImport.update({
   id: '/balance-zones',
   path: '/balance-zones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GexRoute = GexRouteImport.update({
+  id: '/gex',
+  path: '/gex',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IronFlyRoute = IronFlyRouteImport.update({
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/analysis': typeof AnalysisRoute
   '/auth': typeof AuthRoute
   '/balance-zones': typeof BalanceZonesRoute
+  '/gex': typeof GexRoute
   '/iron-fly': typeof IronFlyRoute
   '/journal': typeof JournalRoute
   '/performance': typeof PerformanceRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/analysis': typeof AnalysisRoute
   '/auth': typeof AuthRoute
   '/balance-zones': typeof BalanceZonesRoute
+  '/gex': typeof GexRoute
   '/iron-fly': typeof IronFlyRoute
   '/journal': typeof JournalRoute
   '/performance': typeof PerformanceRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/analysis': typeof AnalysisRoute
   '/auth': typeof AuthRoute
   '/balance-zones': typeof BalanceZonesRoute
+  '/gex': typeof GexRoute
   '/iron-fly': typeof IronFlyRoute
   '/journal': typeof JournalRoute
   '/performance': typeof PerformanceRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
     | '/analysis'
     | '/auth'
     | '/balance-zones'
+    | '/gex'
     | '/iron-fly'
     | '/journal'
     | '/performance'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
     | '/analysis'
     | '/auth'
     | '/balance-zones'
+    | '/gex'
     | '/iron-fly'
     | '/journal'
     | '/performance'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/analysis'
     | '/auth'
     | '/balance-zones'
+    | '/gex'
     | '/iron-fly'
     | '/journal'
     | '/performance'
@@ -161,6 +173,7 @@ export interface RootRouteChildren {
   AnalysisRoute: typeof AnalysisRoute
   AuthRoute: typeof AuthRoute
   BalanceZonesRoute: typeof BalanceZonesRoute
+  GexRoute: typeof GexRoute
   IronFlyRoute: typeof IronFlyRoute
   JournalRoute: typeof JournalRoute
   PerformanceRoute: typeof PerformanceRoute
@@ -203,6 +216,13 @@ declare module '@tanstack/react-router' {
       path: '/balance-zones'
       fullPath: '/balance-zones'
       preLoaderRoute: typeof BalanceZonesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gex': {
+      id: '/gex'
+      path: '/gex'
+      fullPath: '/gex'
+      preLoaderRoute: typeof GexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/iron-fly': {
@@ -267,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnalysisRoute: AnalysisRoute,
   AuthRoute: AuthRoute,
   BalanceZonesRoute: BalanceZonesRoute,
+  GexRoute: GexRoute,
   IronFlyRoute: IronFlyRoute,
   JournalRoute: JournalRoute,
   PerformanceRoute: PerformanceRoute,

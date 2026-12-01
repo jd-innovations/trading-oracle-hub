@@ -1,0 +1,1 @@
+- GEX tab (/gex) reuses EsChartPanel with variant="gex": price + GEX lines only. Why: one chart implementation for plan and GEX views.

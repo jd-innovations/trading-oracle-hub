@@ -80,12 +80,15 @@ const EXPIRY_SETS: { id: ExpirySet; label: string }[] = [
 
 interface EsChartPanelProps {
   initialSymbol?: Symbol;
+  /** "gex" = price + GEX levels only (no plan lines, opening ranges or profile levels). */
+  variant?: "plan" | "gex";
 }
 
-export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
+export function EsChartPanel({ initialSymbol = "ES", variant = "plan" }: EsChartPanelProps = {}) {
+  const gexOnly = variant === "gex";
   const [timeframe, setTimeframe] = useState<Timeframe>("2m");
   const [symbol, setSymbol] = useState<Symbol>(initialSymbol);
-  const [showGex, setShowGex] = useState(false);
+  const [showGex, setShowGex] = useState(gexOnly);
   const [expirySet, setExpirySet] = useState<ExpirySet>("0dte");
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -172,22 +175,28 @@ export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
   }, [gex, mapping]);
 
   const lines = useMemo(
-    () => (showGex ? [...planLines, ...makeGexLines(activeGex, gexStale)] : planLines),
-    [showGex, activeGex, gexStale],
+    () => {
+      const base = gexOnly ? [] : planLines;
+      return showGex ? [...base, ...makeGexLines(activeGex, gexStale)] : base;
+    },
+    [gexOnly, showGex, activeGex, gexStale],
   );
 
   const { configs: orConfigs, setConfigs: setOrConfigs, reset: resetOr } = useOpeningRanges();
-  const zones = useMemo(() => computeZones(source, orConfigs, symbol), [source, orConfigs, symbol]);
+  const zones = useMemo(
+    () => (gexOnly ? [] : computeZones(source, orConfigs, symbol)),
+    [gexOnly, source, orConfigs, symbol],
+  );
 
   const profileLevels = useMemo(() => {
-    if (symbol === "SPX") return [];
+    if (gexOnly || symbol === "SPX") return [];
     // Always compute profile levels from the finest-grained bars available
     // (1-minute live feed, falling back to mock 2m). Computing them from the
     // already-resampled display data caused 30m POCs to be derived from
     // single 30m candles, which produced incorrect prices.
     const profileBars = esBase1m.length > 0 ? esBase1m : esCandles;
     return computeProfileLevels(profileBars, { include30m: timeframe === "30m" });
-  }, [symbol, esBase1m, timeframe]);
+  }, [gexOnly, symbol, esBase1m, timeframe]);
 
   const handleFit = () => chartRef.current?.fitContent();
 
@@ -229,7 +238,9 @@ export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
     ? typeof window !== "undefined"
       ? window.innerHeight - 96
       : 600
-    : 320;
+    : gexOnly
+      ? 480
+      : 320;
 
   return (
     <div
@@ -243,7 +254,7 @@ export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-3 py-2">
         <h3 className="label-xs flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>
-            {symbol} · {timeframe} · Daily Plan Levels
+            {symbol} · {timeframe} · {gexOnly ? "GEX Levels" : "Daily Plan Levels"}
           </span>
           {((symbol === "SPX" && spxIsLive) || (symbol !== "SPX" && esIsLive)) && (
             <span
@@ -269,12 +280,14 @@ export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
             </span>
           )}
         </h3>
-        <OpeningRangesPopover
-          configs={orConfigs}
-          onChange={setOrConfigs}
-          onReset={resetOr}
-          symbol={symbol}
-        />
+        {!gexOnly && (
+          <OpeningRangesPopover
+            configs={orConfigs}
+            onChange={setOrConfigs}
+            onReset={resetOr}
+            symbol={symbol}
+          />
+        )}
       </div>
       <ChartToolbar
         timeframe={timeframe}
@@ -282,7 +295,7 @@ export function EsChartPanel({ initialSymbol = "ES" }: EsChartPanelProps = {}) {
         symbol={symbol}
         onSymbol={setSymbol}
         showGex={showGex}
-        onToggleGex={() => setShowGex((v) => !v)}
+        onToggleGex={() => { if (!gexOnly) setShowGex((v) => !v); }}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
         onFit={handleFit}

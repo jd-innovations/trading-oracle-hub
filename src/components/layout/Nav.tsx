@@ -6,12 +6,14 @@ import {
   BookText,
   Activity,
   Layers,
+  Radar,
 } from "lucide-react";
 
 export const NAV_ITEMS = [
   { to: "/", label: "Plan", icon: LineChart },
   { to: "/analysis", label: "Analysis", icon: LayoutGrid },
   { to: "/iron-fly", label: "Iron Fly", icon: Boxes },
+  { to: "/gex", label: "GEX", icon: Radar },
   { to: "/journal", label: "Journal", icon: BookText },
   { to: "/performance", label: "Perf", icon: Activity },
   { to: "/balance-zones", label: "Zones", icon: Layers },
@@ -20,7 +22,7 @@ export const NAV_ITEMS = [
 export function BottomTabs() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur md:hidden">
-      <ul className="grid grid-cols-6">
+      <ul className="grid grid-cols-7">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
